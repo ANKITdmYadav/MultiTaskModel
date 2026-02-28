@@ -1,20 +1,67 @@
-#function to handle event
-def on_button_click(b):
-  with output:
-    output.clear_output()   #clear the previous output
-    input_text = input_text_widget.value
-    major_label, sub_label,emotion_conf,hate_conf = classify_text(input_text)
-    print(f'Major Label : {major_label}')
+Multi-Task NLP: Emotion Detection + Hate Speech Classification
 
-    # if sub_label == "Hate Speech" and hate_conf < 0.95:
-    #   sub_label = "Neither"
-    #Hate Speech is high-risk
-    # False positives are worse than false negatives
-    # Confidence threshold must be high
-    
-    print(f'Sub Label : {sub_label}')
-    print(emotion_conf)
-    print(hate_conf)
+A PyTorch-based Multi-Task Learning model that simultaneously performs:
 
-#attach the button at bottom
-button.on_click(on_button_click)
+🎭 Emotion Classification (6 classes)
+
+🚨 Hate Speech Detection (3 classes)
+
+The model uses a shared Embedding + LSTM backbone with task-specific output heads.
+
+📌 Project Overview
+
+This project combines two NLP tasks into a single shared architecture:
+
+Task	Dataset	Classes
+Emotion Classification	Emotions Dataset	sadness, joy, love, anger, fear, surprise
+Hate Speech Detection	Hate Speech & Offensive Language Dataset	Hate Speech, Offensive, Neither
+
+Instead of training two separate models, we use Multi-Task Learning to improve generalization and efficiency.
+
+🏗 Model Architecture
+Input Text
+     ↓
+Shared Embedding Layer
+     ↓
+Shared LSTM
+     ↓
+Global Average Pooling
+     ↓
+Dropout
+     ↓
+ ┌──────────────┬──────────────┐
+ │ Emotion Head │ Hate Head    │
+ │ (6 classes)  │ (3 classes)  │
+ └──────────────┴──────────────┘
+
+ Architecture Details
+
+Embedding Dimension: 128
+
+LSTM Hidden Units: 64
+
+Dropout: 0.5
+
+Loss Function: CrossEntropyLoss
+
+Optimizer: Adam (lr=1e-3)
+
+
+⚙️ Installation
+  pip install -r requirements.txt
+
+  Download NLTK resources:
+  import nltk
+  nltk.download('stopwords')
+  nltk.download('punkt')
+
+  Model is saved as:
+  torch.save(model.state_dict(), "multitask_lstm.pth")
+
+  📁 Project Structure
+    .
+    ├── emotions.csv
+    ├── Hate-speech-offensive-language-dataset.csv
+    ├── multitask_lstm.pth
+    ├── notebook.ipynb
+    └── README.md
